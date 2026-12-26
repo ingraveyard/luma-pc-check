@@ -1,0 +1,48 @@
+﻿<!doctype html><html lang="ru"><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob:">
+<title>Luma PC Check</title>
+<style>body{background:#15141d;color:white;font:18px Segoe UI,sans-serif;max-width:760px;margin:7vh auto;padding:20px}button{background:#7143cc;color:white;border:none;border-radius:12px;padding:16px;font:inherit;margin:4px}video,meter{display:block;width:100%;max-height:48vh;height:auto}meter{height:42px}p{color:#cdbbff}</style>
+<h1>Luma PC Check</h1>Только локальный просмотр и уровень сигнала. Без записи.
+<p>После проверки вернитесь в приложение и отметьте результат.</p>
+<button onclick="start(true)">Разрешить камеру</button>
+<button onclick="start(false)">Разрешить микрофон</button>
+<button onclick="halt()">Стоп</button>
+<p id="statusLine">Устройства выключены</p><meter value="0" max="1"></meter><video muted playsinline></video>
+<script>
+const video=document.querySelector('video'),meter=document.querySelector('meter'),msg=document.querySelector('#statusLine')
+let stream,ctx,frame,token=0
+function halt(){
+ token++
+ cancelAnimationFrame(frame)
+ if(stream)stream.getTracks().forEach(t=>t.stop())
+ stream=null
+ video.srcObject=null
+ if(ctx)ctx.close()
+ ctx=null
+ meter.value=0
+ msg.textContent='Устройства выключены'
+}
+async function start(camera){
+ halt()
+ const id=token
+ try{
+  msg.textContent='Ожидание доступа…'
+  if(!camera){ctx=new AudioContext();await ctx.resume()}
+  if(token!==id)return
+  const s=await navigator.mediaDevices.getUserMedia({video:camera,audio:!camera})
+  if(token!==id){s.getTracks().forEach(t=>t.stop());return}
+  stream=s
+  s.getTracks().forEach(t=>t.onended=()=>{if(token===id)halt()})
+  if(camera){video.srcObject=s;await video.play()}
+  else{
+   const a=ctx.createAnalyser(),data=new Float32Array(a.fftSize)
+   ctx.createMediaStreamSource(s).connect(a)
+   function tick(){a.getFloatTimeDomainData(data);meter.value=Math.min(1,6*Math.sqrt(data.reduce((r,x)=>r+x*x,0)/data.length));frame=requestAnimationFrame(tick)}
+   tick()
+  }
+  if(token===id)msg.textContent=camera?'Проверьте изображение':'Говорите и наблюдайте за шкалой'
+ }catch(e){if(token===id){halt();msg.textContent='Нет доступа. Проверьте устройство, разрешение и поддержку локальных страниц браузером.'}}
+}
+document.onvisibilitychange=()=>{if(document.hidden)halt()}
+window.onpagehide=halt
+</script></html>
