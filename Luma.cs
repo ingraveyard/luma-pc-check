@@ -9,8 +9,8 @@ using System.Web.Script.Serialization;
 using System.Reflection;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-[assembly:AssemblyVersion("1.0.0.0")]
-[assembly:AssemblyProduct("Luma PC Check 1.0 Beta")]
+[assembly:AssemblyVersion("1.1.0.0")]
+[assembly:AssemblyProduct("Luma PC Check 1.1 Beta")]
 class Luma : Form {
  [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
  [DllImport("winmm.dll")] static extern uint waveOutGetNumDevs();
@@ -27,8 +27,15 @@ class Luma : Form {
  Dictionary<string,string> specs=new Dictionary<string,string>();
  List<KeyValuePair<Rectangle,Action>> buttons=new List<KeyValuePair<Rectangle,Action>>();
  string purple="#B8A0FF", muted="#ADA8BE";
+ readonly Bitmap mascot;
+ protected override void Dispose(bool disposing){
+  if(disposing && mascot!=null)mascot.Dispose();
+  base.Dispose(disposing);
+ }
  Luma(){
-  Text="Luma PC Check   /   1.0 Beta"; ClientSize=new Size(880,580);
+  using(var file=Assembly.GetExecutingAssembly().GetManifestResourceStream("mascot.png"))
+  using(var image=Image.FromStream(file))mascot=new Bitmap(image);
+  Text="Luma PC Check   /   1.1 Beta"; ClientSize=new Size(880,580);
   StartPosition=FormStartPosition.CenterScreen; FormBorderStyle=FormBorderStyle.FixedSingle;
   MaximizeBox=false; ShowIcon=false; DoubleBuffered=true; BackColor=Color.FromArgb(21,20,28);
   Deactivate+=delegate{if(pattern>=0)Full(false);held.Clear();Invalidate();};
@@ -78,7 +85,7 @@ class Luma : Form {
  void Export(string path){
   Scan();var checks=new Dictionary<string,string>();
   for(int i=0;i<6;i++)checks[ids[i]]=codes[results[i]];
-  File.WriteAllText(path,new JavaScriptSerializer().Serialize(new {product="Luma PC Check",version="1.0 Beta",hardware=specs,drivers=Drivers.Scan(),manual=checks}));
+  File.WriteAllText(path,new JavaScriptSerializer().Serialize(new {product="Luma PC Check",version="1.1 Beta",hardware=specs,drivers=Drivers.Scan(),manual=checks}));
  }
  void Save(){
   using(var d=new SaveFileDialog{Filter="JSON (*.json)|*.json",FileName="Luma-report.json",RestoreDirectory=true}){
@@ -218,8 +225,10 @@ class Luma : Form {
   g.SmoothingMode=SmoothingMode.AntiAlias;
   using(var b=new LinearGradientBrush(ClientRectangle,C("#131318"),C("#281F3E"),215f))g.FillRectangle(b,ClientRectangle);
   Box(new Rectangle(36,26,44,44),"#BB95FF","#6733E1");T("L",49,29,25,"#FFFFFF",true);
-  T("Luma PC Check",93,30,24,"#FFFFFF",true);T("1.0   BETA",287,40,12,purple,true);
+  T("Luma PC Check",93,30,24,"#FFFFFF",true);T("1.1   BETA",287,40,12,purple,true);
   if(page<0){
+   g.InterpolationMode=InterpolationMode.HighQualityBicubic;
+   g.DrawImage(mascot,748,83,96,96);
    int done=Array.FindAll(results,x=>x!=0).Length;
    T("ОФЛАЙН     /     "+done+" ИЗ 6 ОТМЕЧЕНО",615,39,13,purple,true);
    T("Проверка устройства",34,98,30,"#FFFFFF",true,600,50);

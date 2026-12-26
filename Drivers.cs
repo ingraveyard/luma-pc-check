@@ -80,13 +80,17 @@ static class Drivers {
   if(group=="Bluetooth"||cc.Contains("usb\\class_e0&subclass_01&prot_01"))return Groups[4];
   if(group=="MEDIA"||group=="AudioEndpoint"||cc.Contains("pci\\cc_0403"))return Groups[3];
   if(group=="Net"||cc.Contains("pci\\cc_02")){
-   if(n.Contains("virtual")||n.Contains("виртуаль")||n.Contains("vpn")||n.Contains("miniport"))return Groups[6];
+   if(service.Equals("kdnic",StringComparison.OrdinalIgnoreCase)||n.Contains("kernel debug")||n.Contains("отладкой ядра")||n.Contains("virtual")||n.Contains("виртуаль")||n.Contains("vpn")||n.Contains("miniport"))return Groups[6];
    if(medium==1||medium==9||n.Contains("wi-fi")||n.Contains("wifi")||n.Contains("802.11")||n.Contains("wlan")||n.Contains("беспроводн")||n.Contains("wireless"))return Groups[1];
    if(medium==14||cc.Contains("pci\\cc_0200")||n.Contains("ethernet")||n.Contains("gbe"))return Groups[2];
    return Groups[6];
   }
   if(group=="System"||cc.Contains("pci\\cc_06")||cc.Contains("pci\\cc_0c05"))return Groups[5];
   return null;
+ }
+ static bool IsBasic(string category,string service,string name){
+  return category==Groups[0] && (service.Equals("BasicDisplay",StringComparison.OrdinalIgnoreCase)
+   ||name.Contains("Microsoft Basic Display Adapter")||name.Contains("Базовый видеоадаптер"));
  }
  static string State(int? error,bool basic,bool bound,bool started){
   if(error==28)return "Нет драйвера (28)";
@@ -132,7 +136,7 @@ static class Drivers {
       }
      }
     }catch{}
-    bool basic=service.Equals("BasicDisplay",StringComparison.OrdinalIgnoreCase)||name.Contains("Microsoft Basic Display Adapter")||name.Contains("Базовый видеоадаптер");
+    bool basic=IsBasic(kind,service,name);
     report.devices.Add(new Entry{hardwareId=Prop(set,ref dev,1).Split(' ')[0],basicDriver=basic,category=kind??Groups[7],name=name==""?"Неизвестное устройство":name,
      provider=provider??"—",version=version??"—",problem=err,status=State(err,basic,key!="",(flags&8)!=0)});
    }
@@ -145,6 +149,7 @@ static class Drivers {
  }
  public static void Test(){
   VerifyLinks();
+  if(Classify("Net","Debug","kdnic","",14)!=Groups[6]||IsBasic(Groups[5],"BasicDisplay","")||!IsBasic(Groups[0],"BasicDisplay",""))throw new Exception();
   if(State(28,false,false,false)!="Нет драйвера (28)"||State(22,false,true,false)!="Отключено (22)"||
    State(43,false,true,false)!="Ошибка 43"||!State(0,true,true,true).Contains("Microsoft")||
    State(null,false,false,false)!="Статус недоступен"||

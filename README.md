@@ -1,4 +1,6 @@
-﻿# Luma PC Check · 1.0 Beta
+﻿# Luma PC Check · 1.1 Beta
+
+В версии 1.1 маскот Luma появляется только на главной панели. / The Luma mascot appears only on the dashboard in 1.1. Run the embedded app without separate artwork files.
 
 **RU** · Предпродажная проверка вручную. Распакуйте portable ZIP и запустите `Luma-PC-Check.exe`. Можно перенести один EXE. Целевая система — Windows 10/11 x64 с .NET Framework 4.8, мышь, от 1024 × 720. Интерфейс на русском. Сборка без цифровой подписи, установка и права администратора не нужны.
 
