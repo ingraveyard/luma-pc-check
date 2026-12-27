@@ -1,4 +1,14 @@
-﻿# Luma PC Check · 1.1 Beta
+# Luma PC Check · 1.1.1 Beta
+
+## Ссылки Luma / Luma links · 1.1.1
+
+**RU** · На главной панели нажмите «Ссылки Luma». Откройте [GitHub](https://github.com/ingraveyard) или [Boosty](https://boosty.to/ingraveyard) во внешнем браузере. QR ведёт на [закрытый профиль TikTok](https://www.tiktok.com/@luma.by.ingraveyard). Доступ к публикациям зависит от настроек профиля. Esc закрывает окно.
+
+**EN** · Click “Ссылки Luma” on the dashboard. Choose GitHub or Boosty to open the external browser. Scan the QR code for the private TikTok profile. Viewing posts may require approval. Press Esc to close. This beta is unsigned.
+
+![Ссылки / Links](screenshots/links.png)
+
+[Скачать / Download portable ZIP](https://github.com/ingraveyard/luma-pc-check/releases/download/v1.1.1/Luma-PC-Check-1.1.1-Beta-portable.zip) · [SHA-256](SHA256SUMS.txt)
 
 В версии 1.1 маскот Luma появляется только на главной панели. / The Luma mascot appears only on the dashboard in 1.1. Run the embedded app without separate artwork files.
 

@@ -1,4 +1,12 @@
-﻿# 1.1 Beta
+# История / Releases
+
+## Luma PC Check 1.1.1 Beta
+
+**RU** · На главной панели нажмите «Ссылки Luma». Откройте [GitHub](https://github.com/ingraveyard) или [Boosty](https://boosty.to/ingraveyard) во внешнем браузере. QR ведёт на [закрытый профиль TikTok](https://www.tiktok.com/@luma.by.ingraveyard). Доступ к публикациям зависит от настроек профиля. Esc закрывает окно.
+
+**EN** · Click “Ссылки Luma” on the dashboard. Choose GitHub or Boosty to open the external browser. Scan the QR code for the private TikTok profile. Viewing posts may require approval. Press Esc to close. This beta is unsigned.
+
+## 1.1 Beta
 
 - Адаптер отладки ядра перенесён в прочие сетевые устройства. Предупреждение Microsoft Basic Display относится только к видеоадаптерам.
 - Exclude the kernel debug adapter from LAN and limit the basic display warning to display adapters.

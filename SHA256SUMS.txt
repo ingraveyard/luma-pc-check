@@ -1,2 +1,2 @@
-5161863e92039273625333947eefa96c6c32e5523bc27fdd0f13654be9052567  Luma-PC-Check.exe
-fc45281da8fef6912475e6e23c9e3a1da609ddfd1d46b7c8755dc79b6aabb668  Luma-PC-Check-1.1-Beta-portable.zip
+b78f554aeebf7d40fcd92be83b40c09c2fc132b376c1ec06cba8ea86ff45bb00  Luma-PC-Check.exe
+7ad1f65ad42ec15b32370f10dd09176b9e3501d1b7131f1bd704fab0f5ff776b  Luma-PC-Check-1.1.1-Beta-portable.zip

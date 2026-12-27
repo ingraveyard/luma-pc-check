@@ -9,8 +9,8 @@ using System.Web.Script.Serialization;
 using System.Reflection;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-[assembly:AssemblyVersion("1.1.0.0")]
-[assembly:AssemblyProduct("Luma PC Check 1.1 Beta")]
+[assembly:AssemblyVersion("1.1.1.0")]
+[assembly:AssemblyProduct("Luma PC Check 1.1.1 Beta")]
 class Luma : Form {
  [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
  [DllImport("winmm.dll")] static extern uint waveOutGetNumDevs();
@@ -35,7 +35,7 @@ class Luma : Form {
  Luma(){
   using(var file=Assembly.GetExecutingAssembly().GetManifestResourceStream("mascot.png"))
   using(var image=Image.FromStream(file))mascot=new Bitmap(image);
-  Text="Luma PC Check   /   1.1 Beta"; ClientSize=new Size(880,580);
+  Text="Luma PC Check   /   1.1.1 Beta"; ClientSize=new Size(880,580);
   StartPosition=FormStartPosition.CenterScreen; FormBorderStyle=FormBorderStyle.FixedSingle;
   MaximizeBox=false; ShowIcon=false; DoubleBuffered=true; BackColor=Color.FromArgb(21,20,28);
   Deactivate+=delegate{if(pattern>=0)Full(false);held.Clear();Invalidate();};
@@ -85,7 +85,7 @@ class Luma : Form {
  void Export(string path){
   Scan();var checks=new Dictionary<string,string>();
   for(int i=0;i<6;i++)checks[ids[i]]=codes[results[i]];
-  File.WriteAllText(path,new JavaScriptSerializer().Serialize(new {product="Luma PC Check",version="1.1 Beta",hardware=specs,drivers=Drivers.Scan(),manual=checks}));
+  File.WriteAllText(path,new JavaScriptSerializer().Serialize(new {product="Luma PC Check",version="1.1.1 Beta",hardware=specs,drivers=Drivers.Scan(),manual=checks}));
  }
  void Save(){
   using(var d=new SaveFileDialog{Filter="JSON (*.json)|*.json",FileName="Luma-report.json",RestoreDirectory=true}){
@@ -135,6 +135,36 @@ class Luma : Form {
    p.AddArc(r.Right-d,r.Bottom-d,d,d,0,90);p.AddArc(r.X,r.Bottom-d,d,d,90,90);p.CloseFigure();
    using(var brush=new LinearGradientBrush(r,C(a),C(b),25))g.FillPath(brush,p);
    using(var pen=new Pen(Color.FromArgb(36,235,215,255)))g.DrawPath(pen,p);
+  }
+ }
+
+ void Links(){
+  using(var dialog=new Form())
+  using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("profile.png"))
+  using(var image=Image.FromStream(stream)){
+   dialog.Text="Ссылки Luma";
+   dialog.StartPosition=FormStartPosition.CenterParent;
+   dialog.FormBorderStyle=FormBorderStyle.FixedDialog;
+   dialog.MaximizeBox=false;
+   dialog.ClientSize=new Size(360,410);
+   dialog.BackColor=Color.FromArgb(33,22,56);
+   dialog.ForeColor=Color.White;
+   dialog.Controls.Add(new PictureBox{Image=image,Bounds=new Rectangle(57,12,246,246)});
+   dialog.Controls.Add(new Label{Text="TikTok · закрытый профиль",TextAlign=ContentAlignment.MiddleCenter,Bounds=new Rectangle(0,260,360,32)});
+   int y=296;
+   foreach(string address in new[]{"https://github.com/ingraveyard","https://boosty.to/ingraveyard"}){
+    string url=address;
+    var button=new Button{Text=url.Substring(8),Bounds=new Rectangle(30,y,300,44),BackColor=Color.FromArgb(99,55,176),FlatStyle=FlatStyle.Flat};
+    button.Click+=delegate{
+     try{Process.Start(new ProcessStartInfo(url){UseShellExecute=true});}
+     catch(Exception){MessageBox.Show(dialog,url,"Откройте в браузере");}
+    };
+    dialog.Controls.Add(button);
+    y+=52;
+   }
+   dialog.KeyPreview=true;
+   dialog.KeyDown+=(sender,e)=>{if(e.KeyCode==Keys.Escape)dialog.Close();};
+   dialog.ShowDialog(this);
   }
  }
  void Btn(string label,int x,int y,int w,Action action,bool active=false,int h=46){
@@ -225,7 +255,7 @@ class Luma : Form {
   g.SmoothingMode=SmoothingMode.AntiAlias;
   using(var b=new LinearGradientBrush(ClientRectangle,C("#131318"),C("#281F3E"),215f))g.FillRectangle(b,ClientRectangle);
   Box(new Rectangle(36,26,44,44),"#BB95FF","#6733E1");T("L",49,29,25,"#FFFFFF",true);
-  T("Luma PC Check",93,30,24,"#FFFFFF",true);T("1.1   BETA",287,40,12,purple,true);
+  T("Luma PC Check",93,30,24,"#FFFFFF",true);T("1.1.1   BETA",287,40,12,purple,true);
   if(page<0){
    g.InterpolationMode=InterpolationMode.HighQualityBicubic;
    g.DrawImage(mascot,748,83,96,96);
@@ -242,6 +272,7 @@ class Luma : Form {
    }
    Btn("О системе   →",36,482,190,delegate{Go(6);});
    Btn("Драйверы   →",244,482,180,delegate{Go(7);});
+   Btn("Ссылки Luma",440,482,162,Links);
    Btn("Сохранить отчёт   ↓",618,482,226,Save,true);
    T(note,436,494,14,purple,false,178);return;
   }
