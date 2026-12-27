@@ -1,10 +1,18 @@
 # История / Releases
 
+## 1.2.0 Beta
+
+- Подробный печатный HTML-отчёт (PDF через Ctrl+P в браузере) и расширенный JSON: оборудование, Windows, драйверы, диски, доступность температуры и ручные проверки.
+- Инвентаризация SSD/HDD через Windows Storage; доступные счётчики здоровья, температуры, износа, наработки и ошибок. Для неизвестных данных отдельная отметка, без утверждения об исправности. ACPI термозоны отделены от CPU/GPU; температура NVIDIA при наличии установленной nvidia-smi. Без стресс-тестов и системных изменений.
+- Уменьшен QR TikTok, сохранена целая матрица и проверено декодирование со снимка окна.
+- Detailed printable HTML report (browser Ctrl+P for PDF) and extended JSON: hardware, Windows, drivers, disks, available temperatures and manual results.
+- Windows Storage inventory and available health, temperature, wear, power-on and error counters; unknown values explicitly marked. ACPI thermal zones distinct from CPU/GPU; NVIDIA temperature through installed nvidia-smi when available. No stress tests or system changes.
+- Smaller TikTok QR; full matrix preserved, decoded from a dialog screenshot.
 ## Luma PC Check 1.1.1 Beta
 
-**RU** · На главной панели нажмите «Ссылки Luma». Откройте [GitHub](https://github.com/ingraveyard) или [Boosty](https://boosty.to/ingraveyard) во внешнем браузере. QR ведёт на [закрытый профиль TikTok](https://www.tiktok.com/@luma.by.ingraveyard). Доступ к публикациям зависит от настроек профиля. Esc закрывает окно.
+**RU** · На главной панели нажмите «Ссылки Luma». Откройте [GitHub](https://github.com/ingraveyard) или [Boosty](https://boosty.to/ingraveyard) во внешнем браузере. QR ведёт на [профиль TikTok](https://www.tiktok.com/@luma.by.ingraveyard). Esc закрывает окно.
 
-**EN** · Click “Ссылки Luma” on the dashboard. Choose GitHub or Boosty to open the external browser. Scan the QR code for the private TikTok profile. Viewing posts may require approval. Press Esc to close. This beta is unsigned.
+**EN** · Click “Ссылки Luma” on the dashboard. Choose GitHub or Boosty to open the external browser. Scan the QR code for the TikTok profile. Press Esc to close. This beta is unsigned.
 
 ## 1.1 Beta
 

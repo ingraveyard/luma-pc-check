@@ -9,8 +9,8 @@ using System.Web.Script.Serialization;
 using System.Reflection;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-[assembly:AssemblyVersion("1.1.1.0")]
-[assembly:AssemblyProduct("Luma PC Check 1.1.1 Beta")]
+[assembly:AssemblyVersion("1.2.0.0")]
+[assembly:AssemblyProduct("Luma PC Check 1.2.0 Beta")]
 class Luma : Form {
  [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
  [DllImport("winmm.dll")] static extern uint waveOutGetNumDevs();
@@ -35,7 +35,7 @@ class Luma : Form {
  Luma(){
   using(var file=Assembly.GetExecutingAssembly().GetManifestResourceStream("mascot.png"))
   using(var image=Image.FromStream(file))mascot=new Bitmap(image);
-  Text="Luma PC Check   /   1.1.1 Beta"; ClientSize=new Size(880,580);
+  Text="Luma PC Check   /   1.2.0 Beta"; ClientSize=new Size(880,580);
   StartPosition=FormStartPosition.CenterScreen; FormBorderStyle=FormBorderStyle.FixedSingle;
   MaximizeBox=false; ShowIcon=false; DoubleBuffered=true; BackColor=Color.FromArgb(21,20,28);
   Deactivate+=delegate{if(pattern>=0)Full(false);held.Clear();Invalidate();};
@@ -82,14 +82,33 @@ class Luma : Form {
   float b=p.BatteryLifePercent;
   return (b>=0&&b<=1?Math.Round(b*100)+" %":"—")+"    /    "+(p.PowerLineStatus==PowerLineStatus.Online?"От сети":p.PowerLineStatus==PowerLineStatus.Offline?"Автономно":"Питание неизвестно");
  }
- void Export(string path){
-  Scan();var checks=new Dictionary<string,string>();
+ Dictionary<string,string> ManualResults(){
+  var checks=new Dictionary<string,string>();
   for(int i=0;i<6;i++)checks[ids[i]]=codes[results[i]];
-  File.WriteAllText(path,new JavaScriptSerializer().Serialize(new {product="Luma PC Check",version="1.1.1 Beta",hardware=specs,drivers=Drivers.Scan(),manual=checks}));
+  return checks;
  }
+ void Export(string path){
+  Scan();DiagnosticsReport.Write(path,DiagnosticsReport.Collect(new Dictionary<string,string>(specs),ManualResults()));
+ }
+ bool exporting;
  void Save(){
-  using(var d=new SaveFileDialog{Filter="JSON (*.json)|*.json",FileName="Luma-report.json",RestoreDirectory=true}){
-   if(d.ShowDialog(this)==DialogResult.OK)try{Export(d.FileName);note="Отчёт сохранён";}catch{note="Ошибка записи";}
+  if(exporting)return;
+  using(var d=new SaveFileDialog{Filter="HTML / печать в PDF (*.html)|*.html|JSON (*.json)|*.json",DefaultExt="html",FileName="Luma-report",RestoreDirectory=true,AddExtension=true}){
+   if(d.ShowDialog(this)!=DialogResult.OK)return;
+   string path=d.FileName;
+   if(!string.Equals(Path.GetExtension(path),".html",StringComparison.OrdinalIgnoreCase)&&!string.Equals(Path.GetExtension(path),".json",StringComparison.OrdinalIgnoreCase)){
+    note="Выберите расширение .html или .json";Invalidate();return;
+   }
+   Scan();var hardware=new Dictionary<string,string>(specs);var manual=ManualResults();
+   exporting=true;note="Сбор отчёта, подождите…";Invalidate();
+   System.Threading.Tasks.Task.Factory.StartNew(delegate{
+    string status;
+    try{
+     DiagnosticsReport.Write(path,DiagnosticsReport.Collect(hardware,manual));
+     status=Path.GetExtension(path).Equals(".html",StringComparison.OrdinalIgnoreCase)?"Отчёт сохранён. HTML → браузер → Ctrl+P для PDF.":"JSON сохранён.";
+    }catch{status="Ошибка сохранения отчёта";}
+    try{BeginInvoke((Action)delegate{exporting=false;note=status;Invalidate();});}catch(InvalidOperationException){}
+   });
   }
  }
  static byte[] Tone(int side){
@@ -138,7 +157,8 @@ class Luma : Form {
   }
  }
 
- void Links(){
+ void Links(){Links(null);}
+ void Links(string capture){
   using(var dialog=new Form())
   using(var stream=Assembly.GetExecutingAssembly().GetManifestResourceStream("profile.png"))
   using(var image=Image.FromStream(stream)){
@@ -146,12 +166,12 @@ class Luma : Form {
    dialog.StartPosition=FormStartPosition.CenterParent;
    dialog.FormBorderStyle=FormBorderStyle.FixedDialog;
    dialog.MaximizeBox=false;
-   dialog.ClientSize=new Size(360,410);
+   dialog.ClientSize=new Size(360,370);
    dialog.BackColor=Color.FromArgb(33,22,56);
    dialog.ForeColor=Color.White;
-   dialog.Controls.Add(new PictureBox{Image=image,Bounds=new Rectangle(57,12,246,246)});
-   dialog.Controls.Add(new Label{Text="TikTok · закрытый профиль",TextAlign=ContentAlignment.MiddleCenter,Bounds=new Rectangle(0,260,360,32)});
-   int y=296;
+   dialog.Controls.Add(new PictureBox{Image=image,Bounds=new Rectangle(77,12,205,205)});
+   dialog.Controls.Add(new Label{Text="TikTok",TextAlign=ContentAlignment.MiddleCenter,Bounds=new Rectangle(0,220,360,32)});
+   int y=256;
    foreach(string address in new[]{"https://github.com/ingraveyard","https://boosty.to/ingraveyard"}){
     string url=address;
     var button=new Button{Text=url.Substring(8),Bounds=new Rectangle(30,y,300,44),BackColor=Color.FromArgb(99,55,176),FlatStyle=FlatStyle.Flat};
@@ -164,7 +184,13 @@ class Luma : Form {
    }
    dialog.KeyPreview=true;
    dialog.KeyDown+=(sender,e)=>{if(e.KeyCode==Keys.Escape)dialog.Close();};
-   dialog.ShowDialog(this);
+   if(capture!=null){
+    dialog.ShowInTaskbar=false;dialog.StartPosition=FormStartPosition.Manual;dialog.Location=new Point(-10000,-10000);dialog.Show();Application.DoEvents();
+
+    using(var bitmap=new Bitmap(dialog.Width,dialog.Height)){
+     dialog.DrawToBitmap(bitmap,new Rectangle(Point.Empty,dialog.Size));bitmap.Save(capture,System.Drawing.Imaging.ImageFormat.Png);
+    }
+   }else dialog.ShowDialog(this);
   }
  }
  void Btn(string label,int x,int y,int w,Action action,bool active=false,int h=46){
@@ -255,7 +281,7 @@ class Luma : Form {
   g.SmoothingMode=SmoothingMode.AntiAlias;
   using(var b=new LinearGradientBrush(ClientRectangle,C("#131318"),C("#281F3E"),215f))g.FillRectangle(b,ClientRectangle);
   Box(new Rectangle(36,26,44,44),"#BB95FF","#6733E1");T("L",49,29,25,"#FFFFFF",true);
-  T("Luma PC Check",93,30,24,"#FFFFFF",true);T("1.1.1   BETA",287,40,12,purple,true);
+  T("Luma PC Check",93,30,24,"#FFFFFF",true);T("1.2.0   BETA",287,40,12,purple,true);
   if(page<0){
    g.InterpolationMode=InterpolationMode.HighQualityBicubic;
    g.DrawImage(mascot,748,83,96,96);
@@ -274,7 +300,7 @@ class Luma : Form {
    Btn("Драйверы   →",244,482,180,delegate{Go(7);});
    Btn("Ссылки Luma",440,482,162,Links);
    Btn("Сохранить отчёт   ↓",618,482,226,Save,true);
-   T(note,436,494,14,purple,false,178);return;
+   T(note,36,535,14,purple,false,810);return;
   }
   Btn("←   К тестам",692,26,152,delegate{Go(-1);});
   T(names[page],34,97,30,"#FFFFFF",true,680,50);
@@ -348,14 +374,17 @@ class Luma : Form {
   demo=true;drivers.devices.Clear();
   foreach(string group in new[]{Drivers.Groups[0]})drivers.devices.Add(new Drivers.Entry{basicDriver=true,category=group,name="Microsoft Basic Display Adapter",provider="Microsoft",version="10.0.00000.0",status="Базовый драйвер Microsoft"});
   Shot("drivers.png");
+  DiagnosticsReport.Test();
   Export("test.json");
+  Export("test.html");
+  Links("links.png");
  }
  [STAThread] static int Main(string[] args){
   try{
    SetProcessDPIAware();Application.EnableVisualStyles();
    using(var app=new Luma()){
-    if(args.Length==1&&args[0]=="--self-test"){if(File.Exists("drivers.png")||File.Exists("dashboard.png")||File.Exists("keyboard.png")||File.Exists("test.json"))return 2;app.Test();}else Application.Run(app);
+    if(args.Length==1&&args[0]=="--self-test"){if(Array.Exists(new[]{"drivers.png","dashboard.png","keyboard.png","test.json","test.html","sample-report.html","sample-report.json","links.png"},File.Exists))return 2;app.Test();}else Application.Run(app);
    }return 0;
-  }catch{return 1;}
+  }catch(Exception e){if(args.Length==1&&args[0]=="--self-test")File.WriteAllText("self-test-error.txt",e.ToString());return 1;}
  }
 }

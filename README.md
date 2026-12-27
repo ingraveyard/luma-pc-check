@@ -1,14 +1,14 @@
-# Luma PC Check · 1.1.1 Beta
+# Luma PC Check · 1.2.0 Beta
 
-## Ссылки Luma / Luma links · 1.1.1
+## Ссылки Luma / Luma links · 1.2.0
 
-**RU** · На главной панели нажмите «Ссылки Luma». Откройте [GitHub](https://github.com/ingraveyard) или [Boosty](https://boosty.to/ingraveyard) во внешнем браузере. QR ведёт на [закрытый профиль TikTok](https://www.tiktok.com/@luma.by.ingraveyard). Доступ к публикациям зависит от настроек профиля. Esc закрывает окно.
+**RU** · На главной панели нажмите «Ссылки Luma». Откройте [GitHub](https://github.com/ingraveyard) или [Boosty](https://boosty.to/ingraveyard) во внешнем браузере. QR ведёт на [профиль TikTok](https://www.tiktok.com/@luma.by.ingraveyard). Esc закрывает окно.
 
-**EN** · Click “Ссылки Luma” on the dashboard. Choose GitHub or Boosty to open the external browser. Scan the QR code for the private TikTok profile. Viewing posts may require approval. Press Esc to close. This beta is unsigned.
+**EN** · Click “Ссылки Luma” on the dashboard. Choose GitHub or Boosty to open the external browser. Scan the QR code for the TikTok profile. Press Esc to close. This beta is unsigned.
 
 ![Ссылки / Links](screenshots/links.png)
 
-[Скачать / Download portable ZIP](https://github.com/ingraveyard/luma-pc-check/releases/download/v1.1.1/Luma-PC-Check-1.1.1-Beta-portable.zip) · [SHA-256](SHA256SUMS.txt)
+[Скачать / Download portable ZIP](https://github.com/ingraveyard/luma-pc-check/releases/download/v1.2.0/Luma-PC-Check-1.2.0-Beta-portable.zip) · [SHA-256](SHA256SUMS.txt)
 
 В версии 1.1 маскот Luma появляется только на главной панели. / The Luma mascot appears only on the dashboard in 1.1. Run the embedded app without separate artwork files.
 
@@ -25,7 +25,7 @@
 
 ![Клавиатура / Keyboard](screenshots/keyboard.png)
 
-«Сохранить отчёт» создаёт JSON с текущими характеристиками, данными драйверов и шестью ручными отметками. Просмотрите его перед передачей. Программа не включает логин, серийные номера, пути, клавиши или медиаданные. Без автоматических сетевых вызовов, служб, стресс-тестов и изменения настроек. При открытии медиатеста в %TEMP% остаётся статическая страница Luma-*.html без результатов. Браузер может сохранять историю и разрешения.
+«Сохранить отчёт» создаёт подробный HTML (по умолчанию) или JSON с текущими характеристиками, данными драйверов, дисков, доступными температурами и шестью ручными отметками. Просмотрите его перед передачей. Программа не включает логин, серийные номера, пути, клавиши или медиаданные. Без автоматических сетевых вызовов, служб, стресс-тестов и изменения настроек. При открытии медиатеста в %TEMP% остаётся статическая страница Luma-*.html без результатов. Браузер может сохранять историю и разрешения.
 
 **EN** · Manual pre-sale checklist with Russian UI. Extract the portable archive and run `Luma-PC-Check.exe` or copy the EXE alone. Targets Windows 10/11 x64 with .NET Framework 4.8, a mouse and 1024 × 720 or larger. Unsigned beta, no installation or elevation.
 
@@ -36,8 +36,19 @@
 - Камера and Микрофон open a shared local page in the default browser. Choose camera preview or microphone level and allow access. Stop, hide or close the tab to release the stream. Close it separately before exiting the app. Browser policies may block local access.
 - О системе lists CPU, Windows display adapters, RAM, fixed volume capacities and power. Some GPUs may be missing. A dash means unknown.
 
-Choose a result at the bottom of each test. From left to right the JSON values are `untested`, `ok`, `issue`, `unavailable`. Сохранить отчёт writes product, version, hardware and manual results plus a driver inventory. Review hardware details before sharing. No key history, serial numbers, recordings, automatic network calls, services or system changes. A static Luma-*.html remains in %TEMP% after opening media tests. Browser history and permissions may persist.
+Choose a result at the bottom of each test. From left to right the JSON values are `untested`, `ok`, `issue`, `unavailable`. Сохранить отчёт exports a detailed HTML report (default) or JSON with product, version, hardware, available storage/temperature data, manual results and a driver inventory. Review hardware details before sharing. No key history, serial numbers, recordings, automatic network calls, services or system changes. A static Luma-*.html remains in %TEMP% after opening media tests. Browser history and permissions may persist.
 
+## Диагностический отчёт / Diagnostic report · 1.2.0 Beta
+
+**RU** · На главном экране выберите «Сохранить отчёт» и формат HTML или JSON. HTML открывается локально в браузере без интернета. Для PDF откройте файл, нажмите Ctrl+P и выберите «Сохранить как PDF» или «Microsoft Print to PDF». В отчёте: модель CPU и видеоадаптеры, RAM, сборка Windows, архитектура, заряд, свободное место и ёмкости томов; инвентаризация физических дисков; тип SSD/HDD и состояние из Windows Storage; температура, износ, наработка, неисправленные ошибки чтения/записи (если сообщает контроллер); доступные термозоны ACPI и температура NVIDIA GPU при наличии установленной nvidia-smi; установленная версия и состояние драйверов, шесть ручных отметок и время выгрузки.
+
+Данные читаются без нагрузки, обновления драйверов и установки дополнительных компонентов. Доступность счётчиков зависит от диска, контроллера, прошивки и прав доступа. Если Windows Storage недоступен, используется список Win32_DiskDrive без предположений о типе накопителя. ACPI — не температура CPU; прямая температура CPU и неподдерживаемых GPU обозначается недоступной. Показания Windows и ручные отметки не доказывают исправность, ноль не является гарантией. Сверьте сведения перед передачей. Пример отчёта содержит только вымышленные данные: [HTML](docs/sample-report.html).
+
+**EN** · Choose Save report on the dashboard and select HTML (default) or JSON. Open the saved HTML in a local browser, press Ctrl+P and choose Save as PDF or Microsoft Print to PDF. Reports include CPU, display adapters, RAM, Windows build and architecture, power, fixed-volume free/total capacity; physical storage inventory with media type and Windows health state; temperature, wear, power-on hours and uncorrected read/write errors where exposed; available ACPI thermal zones and NVIDIA GPU readings through an already-installed nvidia-smi; installed driver versions and status, six manual results and export time.
+
+This is read-only collection: no benchmarks, stress tests, downloads, driver upgrades or extra components. Storage counters depend on hardware, controllers and Windows access. Win32_DiskDrive fallback intentionally leaves media type and health unknown. ACPI zones are not CPU package readings; direct CPU and unsupported GPU sensors are unavailable. Neither driver/provider status nor manual marks certify health. Review reports before sharing. [HTML sample](docs/sample-report.html) contains fictional data.
+
+Storage source: [MSFT_PhysicalDisk](https://learn.microsoft.com/en-us/windows-hardware/drivers/storage/msft-physicaldisk), [MSFT_StorageReliabilityCounter](https://learn.microsoft.com/en-us/windows-hardware/drivers/storage/msft-storagereliabilitycounter), local Windows ACPI WMI.
 ## Драйверы / Drivers
 
 ![Демонстрационный пример / Sample data](screenshots/drivers.png)
@@ -58,6 +69,6 @@ Choose a result at the bottom of each test. From left to right the JSON values a
 
 ## Сборка / Build
 
-В исходниках запустите / From the source folder run `./build.ps1` in PowerShell with the .NET Framework 4.x compiler. For an offline smoke test run the compiled EXE with `--self-test` from an empty writable directory. It renders dashboard.png, keyboard.png and drivers.png with simulated keys and sample driver data and writes test.json with local hardware and synthetic results. Keep that JSON private. Exit code 0 means success. No media capture or audio playback.
+В исходниках запустите / From the source folder run `./build.ps1` in PowerShell with the .NET Framework 4.x compiler. For an offline smoke test run the compiled EXE with `--self-test` from an empty writable directory. It renders dashboard.png, keyboard.png, drivers.png and links.png, checks report HTML escaping and JSON privacy, writes sample-report.html/json with synthetic data, and test.html/json with local hardware and simulated manual marks. Keep test.html/json private. Exit code 0 means success. No media capture, stress testing or audio playback.
 
 Снимки получены из окна приложения в режиме самопроверки. / Screenshots are actual offscreen window renders from the self-test.
